@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seedling Availability Dashboard</title>
+    <!-- Import Poppins font for a more professional look -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f2ffe3;
+            color: #010c10;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* LEFT PANEL - FIXED INFO SECTION */
+        .left-panel {
+            width: 28%;
+            background: linear-gradient(135deg, #1a4029 0%, #2d5a3d 100%);
+            color: #f2ffe3;
+            padding: 40px 30px;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Branded header in left panel */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cenro-logo {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: rgba(242,255,227,0.9);
+            padding: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+
+        .brand-text h1 {
+            font-size: 1.02rem;
+            margin: 0;
+            line-height: 1.05;
+            color: #f2ffe3;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #f2ffe3;
+            opacity: 0.95;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .left-panel .description {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .info-card {
+            background-color: rgba(242, 255, 227, 0.07);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-left: 6px solid rgba(95,139,50,0.95);
+            box-shadow: 0 2px 6px rgba(1,12,16,0.05);
+        }
+
+        .info-card h3 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            color: #f2ffe3;
+        }
+
+        .info-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #f2ffe3;
+        }
+
+        .info-card .label {
+            font-size: 0.95rem;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        .contact-info {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(242, 255, 227, 0.2);
+        }
+
+        .contact-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #5f8b32;
+        }
+
+        .contact-info p {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        /* RIGHT PANEL - SPECIES DISPLAY */
+        .right-panel {
+            margin-left: 28%;
+            width: 72%;
+            padding: 40px 50px;
+            background-color: #f2ffe3;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(95,139,50,0.18);
+            border-radius: 8px;
+            font-size: 0.98rem;
+            background-color: #ffffff;
+            color: #010c10;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .search-box input::placeholder {
+            color: rgba(1,12,16,0.45);
+            font-weight: 400;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: rgba(26,64,41,0.95);
+            box-shadow: 0 6px 18px rgba(26,64,41,0.06);
+        }
+
+        .filter-box {
+            min-width: 200px;
+        }
+
+        .filter-box select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(95,139,50,0.18);
+            border-radius: 8px;
+            font-size: 0.98rem;
+            background-color: #ffffff;
+            color: #010c10;
+            cursor: pointer;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: linear-gradient(45deg, transparent 50%, rgba(1,12,16,0.45) 50%), linear-gradient(135deg, rgba(1,12,16,0.45) 50%, transparent 50%);
+            background-position: calc(100% - 18px) calc(1em + 2px), calc(100% - 13px) calc(1em + 2px);
+            background-size: 6px 6px, 6px 6px;
+            background-repeat: no-repeat;
+        }
+
+        .filter-box select:focus {
+            outline: none;
+            border-color: rgba(26,64,41,0.95);
+            box-shadow: 0 6px 18px rgba(26,64,41,0.06);
+        }
+
+        /* SPECIES GRID */
+        .species-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .species-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(1, 12, 16, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .species-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(1, 12, 16, 0.15);
+        }
+
+        .species-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .species-card-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .species-card h3 {
+            font-size: 1.15rem;
+            color: #1a4029;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .species-card .scientific-name {
+            font-size: 0.9rem;
+            font-style: italic;
+            color: #5f8b32;
+            margin-bottom: 10px;
+        }
+
+        .species-card .description {
+            font-size: 0.9rem;
+            color: #010c10;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 8px 14px;
+            background-color: #1a4029;
+            color: #f2ffe3;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            letter-spacing: 0.2px;
+        }
+
+        .stock-badge.low {
+            background-color: #d9534f;
+        }
+
+        .stock-badge.medium {
+            background-color: #f0ad4e;
+        }
+
+        .stock-badge.high {
+            background-color: #5f8b32;
+        }
+
+        .show-more-btn {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 30px auto;
+            padding: 12px 26px;
+            background-color: #1a4029;
+            color: #f2ffe3;
+            border: 1px solid rgba(95,139,50,0.12);
+            border-radius: 6px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.25s ease, transform 0.12s ease;
+        }
+
+        .show-more-btn:hover {
+            background-color: #2d5a3d;
+        }
+
+        .show-more-btn.hidden {
+            display: none;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #5f8b32;
+            font-size: 1.2rem;
+        }
+
+        .no-results.hidden {
+            display: none;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 1400px) {
+            .species-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .left-panel {
+                width: 100%;
+                position: relative;
+                height: auto;
+                padding: 30px 20px;
+            }
+
+            .right-panel {
+                margin-left: 0;
+                width: 100%;
+                padding: 30px 20px;
+            }
+
+            .species-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .species-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box,
+            .filter-box {
+                width: 100%;
+            }
+
+            .left-panel h1 {
+                font-size: 1.5rem;
+            }
+
+            .info-card .value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LEFT PANEL -->
+        <aside class="left-panel">
+            <div class="brand">
+                <img src="images/cenro-logo.jpg" alt="CENRO Malaybalay Logo" class="cenro-logo">
+                <div class="brand-text">
+                    <h1>Malaybalay City Environment and Natural Resources Office</h1>
+                    <div class="subtitle">Seedling Availability Overview</div>
+                </div>
+            </div>
+            <p class="description">
+                View the current stock of seedlings and check which species are available for distribution.
+            </p>
+
+            <div class="info-card">
+                <h3>Total Available Seedlings</h3>
+                <div class="value" id="totalSeedlings">0</div>
+                <div class="label">across all species</div>
+            </div>
+
+            <div class="info-card">
+                <h3>Last Updated</h3>
+                <div class="value" style="font-size: 1.2rem;" id="lastUpdated">—</div>
+            </div>
+
+            <div class="contact-info">
+                <h3>Contact Information</h3>
+                <p>📍 City Environment and Resources Office</p>
+                <p>📞 +63 123 456 7890</p>
+                <p>✉️ infoserve.cityenroffice19@gmail.com</p>
+                <p>🕒 Mon-Fri, 8:00 AM - 5:00 PM</p>
+            </div>
+        </aside>
+
+        <!-- RIGHT PANEL -->
+        <main class="right-panel">
+            <div class="controls">
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Search by species name..."
+                        aria-label="Search by species name"
+                    >
+                </div>
+                <div class="filter-box">
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="fruit">Fruit</option>
+                        <option value="ornamental">Ornamental</option>
+                        <option value="tree">Tree</option>
+                        <option value="native">Native</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="species-grid" id="speciesGrid"></div>
+            
+            <div class="no-results hidden" id="noResults">
+                No species found matching your criteria. Try adjusting your search or filter.
+            </div>
+
+            <button class="show-more-btn" id="showMoreBtn">Show More Species</button>
+        </main>
+    </div>
+
+    <script>
+        // SAMPLE DATA - Replace with your actual data
+        // To use your own images:
+        // 1. Create an 'images' folder in the same directory as this HTML file
+        // 2. Add your species photos to that folder
+        // 3. Update the image paths below (e.g., "images/mango.jpg")
+        const seedlingsData = [
+            {
+                id: 1,
+                commonName: "Mango",
+                scientificName: "Mangifera indica",
+                category: "fruit",
+                stock: 450,
+                description: "Tropical fruit-bearing tree",
+                image: "images/mango.jpg"
+            },
+            {
+                id: 2,
+                commonName: "Mahogany",
+                scientificName: "Swietenia macrophylla",
+                category: "tree",
+                stock: 320,
+                description: "Valuable hardwood timber tree",
+                image: "images/mahogany.jpg"
+            },
+            {
+                id: 3,
+                commonName: "Narra",
+                scientificName: "Pterocarpus indicus",
+                category: "native",
+                stock: 180,
+                description: "National tree of the Philippines",
+                image: "images/narra.jpg"
+            },
+            {
+                id: 7,
+                commonName: "Ipil-ipil",
+                scientificName: "Leucaena leucocephala",
+                category: "native",
+                stock: 410,
+                description: "Multi-purpose legume tree",
+                image: "images/ipil-ipil.jpg"
+            },
+            {
+                id: 5,
+                commonName: "Calamansi",
+                scientificName: "Citrus microcarpa",
+                category: "fruit",
+                stock: 85,
+                description: "Philippine lime citrus tree",
+                image: "images/calamansi.jpg"
+            },
+            {
+                id: 6,
+                commonName: "Acacia",
+                scientificName: "Acacia auriculiformis",
+                category: "tree",
+                stock: 290,
+                description: "Fast-growing nitrogen-fixing tree",
+                image: "images/acacia.jpg"
+            },
+            {
+                id: 9,
+                commonName: "Guava",
+                scientificName: "Psidium guajava",
+                category: "fruit",
+                stock: 275,
+                description: "Nutritious tropical fruit tree",
+                image: "images/guava.jpg"
+            },
+            {
+                id: 10,
+                commonName: "Molave",
+                scientificName: "Vitex parviflora",
+                category: "native",
+                stock: 145,
+                description: "Durable hardwood native tree",
+                image: "images/molave.jpg"
+            }
+        ];
+
+        let displayCount = 8;
+        let filteredData = [...seedlingsData];
+
+        // Initialize page
+        function init() {
+            updateTotalSeedlings();
+            updateLastUpdated();
+            renderSpecies();
+            setupEventListeners();
+        }
+
+        // Calculate and display total seedlings
+        function updateTotalSeedlings() {
+            const total = seedlingsData.reduce((sum, species) => sum + species.stock, 0);
+            document.getElementById('totalSeedlings').textContent = total.toLocaleString();
+        }
+
+        // Display current date and time
+        function updateLastUpdated() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('lastUpdated').textContent = 
+                now.toLocaleDateString('en-US', options);
+        }
+
+        // Get stock badge class based on quantity
+        function getStockClass(stock) {
+            if (stock < 150) return 'low';
+            if (stock < 300) return 'medium';
+            return 'high';
+        }
+
+        // Render species cards
+        function renderSpecies() {
+            const grid = document.getElementById('speciesGrid');
+            const showMoreBtn = document.getElementById('showMoreBtn');
+            const noResults = document.getElementById('noResults');
+            
+            grid.innerHTML = '';
+
+            const speciesToShow = filteredData.slice(0, displayCount);
+
+            if (speciesToShow.length === 0) {
+                noResults.classList.remove('hidden');
+                showMoreBtn.classList.add('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+
+            speciesToShow.forEach(species => {
+                const card = document.createElement('div');
+                card.className = 'species-card';
+                card.innerHTML = `
+                    <img src="${species.image}" alt="${species.commonName}">
+                    <div class="species-card-content">
+                        <h3>${species.commonName}</h3>
+                        <div class="scientific-name">${species.scientificName}</div>
+                        <div class="description">${species.description}</div>
+                        <span class="stock-badge ${getStockClass(species.stock)}">
+                            ${species.stock} available
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Show/hide "Show More" button
+            if (displayCount >= filteredData.length) {
+                showMoreBtn.classList.add('hidden');
+            } else {
+                showMoreBtn.classList.remove('hidden');
+            }
+        }
+
+        // Filter and search functionality
+        function filterSpecies() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+
+            filteredData = seedlingsData.filter(species => {
+                const matchesSearch = 
+                    species.commonName.toLowerCase().includes(searchTerm) ||
+                    species.scientificName.toLowerCase().includes(searchTerm);
+                
+                const matchesCategory = 
+                    category === 'all' || species.category === category;
+
+                return matchesSearch && matchesCategory;
+            });
+
+            displayCount = 8; // Reset display count
+            renderSpecies();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', filterSpecies);
+            document.getElementById('categoryFilter').addEventListener('change', filterSpecies);
+            
+            document.getElementById('showMoreBtn').addEventListener('click', () => {
+                displayCount += 8;
+                renderSpecies();
+            });
+        }
+
+        // Initialize on page load
+        init();
+    </script>
+</body>
+</html>
