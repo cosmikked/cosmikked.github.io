@@ -7,19 +7,58 @@
     <!-- Import Poppins font for a more professional look -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root{
+            --bg: #f2ffe3;
+            --panel-dark-1: #1a4029;
+            --panel-dark-2: #2d5a3d;
+            --accent: #5f8b32;
+            --text: #010c10;
+            --muted: rgba(1,12,16,0.45);
+            --card: #ffffff;
+            --glass: rgba(242,255,227,0.07);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        /* Professional, slim scrollbars */
+        html {
+            scrollbar-width: thin; /* Firefox */
+            scrollbar-color: var(--panel-dark-2) rgba(1,12,16,0.03);
+        }
+
+        /* WebKit-based browsers */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(1,12,16,0.03);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--accent), var(--panel-dark-2));
+            border-radius: 10px;
+            border: 2px solid rgba(242,255,227,0.12);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            filter: brightness(0.95);
+        }
+
         body {
             font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f2ffe3;
-            color: #010c10;
+            background-color: var(--bg);
+            color: var(--text);
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+            -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
         }
 
         .container {
@@ -30,7 +69,7 @@
         /* LEFT PANEL - FIXED INFO SECTION */
         .left-panel {
             width: 28%;
-            background: linear-gradient(135deg, #1a4029 0%, #2d5a3d 100%);
+            background: linear-gradient(135deg, var(--panel-dark-1) 0%, var(--panel-dark-2) 100%);
             color: #f2ffe3;
             padding: 40px 30px;
             position: fixed;
@@ -39,6 +78,8 @@
             top: 0;
             overflow-y: auto;
             box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.28s cubic-bezier(.2,.9,.2,1), opacity 0.28s ease;
+            -webkit-overflow-scrolling: touch;
         }
 
         /* Branded header in left panel */
@@ -135,7 +176,24 @@
             margin-left: 28%;
             width: 72%;
             padding: 40px 50px;
-            background-color: #f2ffe3;
+            background-color: var(--bg);
+        }
+
+        /* Mobile menu toggle button (hidden on wide screens) */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            right: 18px;
+            z-index: 1100;
+            background: var(--panel-dark-2);
+            color: var(--bg);
+            border: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(26,64,41,0.12);
+            cursor: pointer;
+            font-size: 1.05rem;
         }
 
         .controls {
@@ -326,11 +384,22 @@
         }
 
         @media (max-width: 1024px) {
+            /* Show mobile toggle and make left-panel an off-canvas overlay */
+            .mobile-toggle { display: block; }
+
             .left-panel {
-                width: 100%;
-                position: relative;
-                height: auto;
+                width: 82%;
+                position: fixed;
+                height: 100vh;
                 padding: 30px 20px;
+                transform: translateX(-110%); /* hidden by default */
+                z-index: 1050;
+                border-top-right-radius: 10px;
+                border-bottom-right-radius: 10px;
+            }
+
+            body.menu-open .left-panel {
+                transform: translateX(0);
             }
 
             .right-panel {
@@ -405,6 +474,8 @@
 
         <!-- RIGHT PANEL -->
         <main class="right-panel">
+            <!-- Mobile menu toggle -->
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Open menu">☰</button>
             <div class="controls">
                 <div class="search-box">
                     <input 
@@ -627,6 +698,20 @@
                 renderSpecies();
             });
         }
+
+        // Mobile menu toggle (for tablet/phone)
+        (function setupMobileToggle(){
+            const mobileToggle = document.getElementById('mobileToggle');
+            if (!mobileToggle) return;
+            mobileToggle.addEventListener('click', () => {
+                document.body.classList.toggle('menu-open');
+            });
+
+            // Close menu when user taps a brand area or any clickable inside left-panel (optional)
+            document.querySelectorAll('.left-panel a, .left-panel .brand').forEach(el => {
+                el.addEventListener('click', () => document.body.classList.remove('menu-open'));
+            });
+        })();
 
         // Initialize on page load
         init();
